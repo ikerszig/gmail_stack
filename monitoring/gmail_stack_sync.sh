@@ -112,12 +112,17 @@ while IFS= read -r BOX; do
 
   # 3) Independently re-verify via direct IMAP - don't just trust mbsync's
   #    own message. Only proceed if the far side genuinely has no such box.
-  REMOTE_CHECK=$(python3 -c "
+  #
+  # PASS/BOX mennek a környezeten át, NEM a python3 -c forrásába fűzve
+  # (2026-12-23 javítás) - a korábbi inline interpolálás az app-jelszót
+  # argv-ben (ps/proc/cmdline-ban) hagyta volna minden egyes futásnál.
+  REMOTE_CHECK=$(PASS="$PASS" BOX="$BOX" python3 -c "
 import imaplib
+import os
 try:
     m = imaplib.IMAP4_SSL('imap.gmail.com')
-    m.login('ikerszig@gmail.com', '$PASS')
-    typ, _ = m.select('$BOX', readonly=True)
+    m.login('ikerszig@gmail.com', os.environ['PASS'])
+    typ, _ = m.select(os.environ['BOX'], readonly=True)
     m.logout()
     print(typ)
 except Exception as e:

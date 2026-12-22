@@ -18,10 +18,11 @@ Two independent status files, two independent scripts:
 ## Deploy (raspi)
 
 ```sh
-sudo cp /opt/stacks/gmail_stack/monitoring/gmail_stack_monitor.sh     /root/gmail_stack_monitor.sh
-sudo cp /opt/stacks/gmail_stack/monitoring/gmail_stack_sync.sh        /root/gmail_stack_sync.sh
-sudo cp /opt/stacks/gmail_stack/monitoring/gmail_stack_borg_check.sh  /root/gmail_stack_borg_check.sh
-sudo chmod +x /root/gmail_stack_monitor.sh /root/gmail_stack_sync.sh /root/gmail_stack_borg_check.sh
+sudo cp /opt/stacks/gmail_stack/monitoring/gmail_stack_monitor.sh       /root/gmail_stack_monitor.sh
+sudo cp /opt/stacks/gmail_stack/monitoring/gmail_stack_sync.sh          /root/gmail_stack_sync.sh
+sudo cp /opt/stacks/gmail_stack/monitoring/gmail_stack_borg_check.sh    /root/gmail_stack_borg_check.sh
+sudo cp /opt/stacks/gmail_stack/monitoring/gmail_stack_image_refresh.sh /root/gmail_stack_image_refresh.sh
+sudo chmod +x /root/gmail_stack_monitor.sh /root/gmail_stack_sync.sh /root/gmail_stack_borg_check.sh /root/gmail_stack_image_refresh.sh
 sudo cp /opt/stacks/gmail_stack/monitoring/zabbix_gmail_stack.conf /etc/zabbix/zabbix_agent2.d/gmail_stack.conf
 
 # first run + agent reload
@@ -36,6 +37,7 @@ Root crontab:
 */15 * * * * /root/gmail_stack_monitor.sh >/dev/null 2>&1
 */15 * * * * /root/gmail_stack_sync.sh >/dev/null 2>&1
 30 8 * * 0   /root/gmail_stack_borg_check.sh >/dev/null 2>&1
+0 4 1 * *    /root/gmail_stack_image_refresh.sh >/dev/null 2>&1
 ```
 
 (The two `*/15` entries are safe on the same minute — they touch
@@ -93,6 +95,18 @@ never observed to corrupt anything (mbsync locks its own state), but two
 sync attempts racing for the same lock files was unnecessary noise this
 avoids outright. The container stays `Up`, `docker exec` still works
 against it fine — only its own idle-loop entrypoint is gone.
+
+## Monthly image refresh (`gmail_stack_image_refresh.sh`, 2026-12-23)
+
+`dovecot/Dockerfile` and `mbsync/Dockerfile` both run `apt-get upgrade -y`
+on top of `debian:bookworm-slim` — but that only picks up patches on the
+day the image is actually (re)built. Without a periodic rebuild, the
+installed packages stay frozen at whatever was current the last time
+`docker compose build` ran, silently going stale (this was the original
+"elavult mbsync image" finding). `gmail_stack_image_refresh.sh` runs
+`docker compose build --pull --no-cache` monthly for both services (plus
+`up -d` to actually roll onto the fresh image) and logs to
+`/var/log/gmail_stack/image_refresh.log`.
 
 ## Zabbix items (create on the host in the Zabbix UI)
 

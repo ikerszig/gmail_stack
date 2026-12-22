@@ -37,7 +37,7 @@ Root crontab:
 */15 * * * * /root/gmail_stack_monitor.sh >/dev/null 2>&1
 */15 * * * * /root/gmail_stack_sync.sh >/dev/null 2>&1
 30 8 * * 0   /root/gmail_stack_borg_check.sh >/dev/null 2>&1
-0 4 1 * *    /root/gmail_stack_image_refresh.sh >/dev/null 2>&1
+0 10 * * *   /root/gmail_stack_image_refresh.sh >/dev/null 2>&1
 ```
 
 (The two `*/15` entries are safe on the same minute — they touch
@@ -96,7 +96,7 @@ sync attempts racing for the same lock files was unnecessary noise this
 avoids outright. The container stays `Up`, `docker exec` still works
 against it fine — only its own idle-loop entrypoint is gone.
 
-## Monthly image refresh (`gmail_stack_image_refresh.sh`, 2026-12-23)
+## Daily image refresh (`gmail_stack_image_refresh.sh`, 2026-12-23)
 
 `dovecot/Dockerfile` and `mbsync/Dockerfile` both run `apt-get upgrade -y`
 on top of `debian:bookworm-slim` — but that only picks up patches on the
@@ -104,8 +104,9 @@ day the image is actually (re)built. Without a periodic rebuild, the
 installed packages stay frozen at whatever was current the last time
 `docker compose build` ran, silently going stale (this was the original
 "elavult mbsync image" finding). `gmail_stack_image_refresh.sh` runs
-`docker compose build --pull --no-cache` monthly for both services (plus
-`up -d` to actually roll onto the fresh image) and logs to
+`docker compose build --pull --no-cache` daily (10:00, matching the
+`check_python_updates.sh` convention used elsewhere) for both services
+(plus `up -d` to actually roll onto the fresh image) and logs to
 `/var/log/gmail_stack/image_refresh.log`.
 
 ## Zabbix items (create on the host in the Zabbix UI)

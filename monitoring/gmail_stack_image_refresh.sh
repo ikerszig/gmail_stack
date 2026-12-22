@@ -1,18 +1,21 @@
 #!/bin/sh
 # gmail_stack_image_refresh.sh
 #
-# Havi újra-build a sima "debian:bookworm-slim" alapú image-eknek
+# Napi újra-build a sima "debian:bookworm-slim" alapú image-eknek
 # (dovecot, mbsync-sync) - ezek Dockerfile-ja `apt-get upgrade`-del fut,
 # DE ez csak AZNAP, buildkor éri el a frissítéseket. Újra-build nélkül a
 # csomagok a legutóbbi build napján befagynak, és sosem kapnak biztonsági
 # frissítést (ez volt az eredeti "elavult mbsync image" hiba, 2026-12-23
-# javítva a Dockerfile-ban is - l. mbsync/Dockerfile).
+# javítva a Dockerfile-ban is - l. mbsync/Dockerfile). A napi 10:00-as
+# ütemezés a már bevált check_python_updates.sh mintáját követi (l. pl.
+# Split/smsAppWebServer crontab-ja) - azok pip-csomagokat ellenőriznek,
+# ez a Debian apt-csomagokra való megfelelője.
 #
 # `--pull` friss `debian:bookworm-slim` base image-et is húz, nem csak a
 # cache-elt réteget használja újra.
 #
 # Deploy: /root/gmail_stack_image_refresh.sh   (chmod +x)
-# Cron:   0 4 1 * * /root/gmail_stack_image_refresh.sh >/dev/null 2>&1
+# Cron:   0 10 * * * /root/gmail_stack_image_refresh.sh >/dev/null 2>&1
 
 set -u
 

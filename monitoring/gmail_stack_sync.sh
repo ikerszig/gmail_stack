@@ -70,7 +70,10 @@ if [ "$RUNNING" != "true" ]; then
   exit 1
 fi
 
-PASS=$(grep '^Pass' "$CONFIG_HOST" | awk '{print $2}')
+# 'Pass ' (szóközzel) kell, különben a "PassCmd ..." sor (a masik, alexmed
+# fiok bejegyzese) is illeszkedne ra - ez a mellekesen talalt hiba (2026-
+# 12-23) ket sort fuzott ossze egyetlen, ervenytelen PASS ertekke.
+PASS=$(grep '^Pass ' "$CONFIG_HOST" | awk '{print $2}')
 if [ -z "$PASS" ]; then
   log "FATAL: could not read app password from $CONFIG_HOST"
   write_status 1 0 0 1

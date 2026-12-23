@@ -242,6 +242,45 @@ szigoritas), tehat kivulrol ma nem tamadhato — de "ha egyszer ki lesz nyitva,
 mukodjon" (felhasznaloi keres). Elo ban-teszttel igazolva: 5 sikertelen
 probalkozas → tiltas → az IP bekerult az `f2b_roundcube` setbe → feloldva.
 
+### 11. Roundcube: TOTP 2FA + nyilvanos Tunnel eltavolitasa (2026-12-23)
+
+User igeny: a webmail idokozben (2026-11-09) egy sajat Cloudflare
+Tunnellel (`ikermail.kerszig.hu`) **nyilvanosan is** elerheto lett (l.
+`docker-compose.yml` git historia), csak jelszoval vedve, MFA nelkul -
+ez a session ezt ketfelekeppen zarta le:
+
+- **A `cloudflared-ikermail` service torolve** a `docker-compose.yml`-bol -
+  a webmail mostantol UJRA kizarolag a fenti, mar eddig is LAN+VPN-re
+  korlatozott `ikermail.ddns.net/mail/` Apache vhost-on erheto el (a
+  fenti 10. szekcio "ma csak LAN+VPN-rol erheto el" allitasa megint
+  pontos). A Cloudflare dashboardon maradt publikus hostname-szabaly
+  connector nelkul "holt" - erdemes kezzel torolni onnan is.
+- **`twofactor_gauthenticator` plugin** (`roundcube/Dockerfile`,
+  `alexandregz/twofactor_gauthenticator` fork, egy konkret commit
+  SHA-ra pinnelve - nincs stabil release ehhez a csomaghoz) - MINDEN
+  userre kotelezo TOTP-masodfaktor (`force_enrollment_users=true`, l.
+  `roundcube/twofactor_gauthenticator.config.inc.php`), a mar meglevo
+  jelszo-vedelem melle.
+
+**FONTOS csapda, amibe belefutottunk**: a `roundcube/config/*.php`
+fajlok a repoban **CSAK MINTAK/forras** - a tenyleges, a konteinerbe
+bind-mountolt konyvtar `/srv/gmail_stack/data/roundcube-config`
+(l. fent a 10. szekcioban), amit **semmi nem szinkronizal
+automatikusan** a repobol (nincs deploy.sh ehhez a stackhez). Minden uj
+`roundcube/config/*.php` fajlt (mint a most hozzaadott
+`20-twofactor.php`) **kezzel at kell masolni** a raspin:
+```bash
+sudo cp /opt/stacks/gmail_stack/roundcube/config/20-twofactor.php /srv/gmail_stack/data/roundcube-config/
+sudo chown www-data:www-data /srv/gmail_stack/data/roundcube-config/20-twofactor.php
+```
+Enelkul a plugin a kepben telepitve van, de SOSEM aktivalodik (a
+`$config['plugins']` bovitese hianyzik) - pontosan ez tortent elso
+korben, elo tesztteel derult ki (`$rcmail->config->get('plugins')`
+nem tartalmazta a plugin nevet, amig a fajl at nem lett masolva).
+
+Elo tesztelve (raspin, `docker exec` + PHP): a plugin aktivva valt, a
+`force_enrollment_users` config ertek helyesen `true`-ra allt.
+
 ## Ellenőrzés
 
 - `openssl s_client -connect 192.168.1.25:993 -servername ikermail.ddns.net`

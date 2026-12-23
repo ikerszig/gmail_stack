@@ -17,8 +17,10 @@ FROM roundcube/roundcubemail:latest
 # teszttel derult ki (a plugin "ERROR: Failed to load plugin file" hibat
 # adott inditaskor, mert csak a lent kulon COPY-zott config.inc.php maradt
 # meg, a composer-telepitett plugin-kod nem).
-WORKDIR /usr/src/roundcubemail
-RUN composer require --no-interaction \
+# "cd &&", NEM "WORKDIR" - a WORKDIR megvaltoztatna a konteiner VEGLEGES
+# munkakonyvtarat is, ami elso korben eppen ezt tortte el (Apache
+# DocumentRoot/entrypoint utvonalak /var/www/html-hez kepest szamitodnak).
+RUN cd /usr/src/roundcubemail && composer require --no-interaction \
     alexandregz/twofactor_gauthenticator:dev-master#b6afa8f44b1fb005a5a5e3e49e468070899b206a
 
 # A plugin SAJAT config fajlja (plugins/<name>/config.inc.php) - ez NEM a

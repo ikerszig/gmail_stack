@@ -79,7 +79,7 @@ services:
       - radicale
 
   roundcube:
-    image: roundcube/roundcubemail:latest
+    build: ./roundcube
     container_name: gmail_stack_roundcube
     restart: unless-stopped
     networks:
@@ -106,23 +106,19 @@ services:
     depends_on:
       - dovecot
 
-  # 2026-11-09: saját Cloudflare Tunnel (ikermail.kerszig.hu) - KIZÁRÓLAG
-  # a Roundcube webmailt (http://roundcube:80) célozza, konténernéven, a
-  # SAJÁT hálózaton belül - a Dovecot (nyers IMAP, 993) SZÁNDÉKOSAN
-  # NINCS ezen a tunnelen, az LAN+VPN-only marad (l. a dovecot service
-  # fenti kommentjét - ez egy tudatos biztonsági döntés, NEM szabad
-  # megváltoztatni). A régi ikermail.ddns.net (Apache, /mail/ prefix)
-  # PÁRHUZAMOSAN, érintetlenül megy tovább.
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: cloudflared-ikermail
-    restart: unless-stopped
-    command: tunnel run
-    environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
-    networks:
-      gmail_stack_net:
-        ipv4_address: 172.28.0.40
+  # 2026-11-09: saját Cloudflare Tunnel (ikermail.kerszig.hu) a
+  # Roundcube webmailhez - 2026-12-23-án, user igényre ELTÁVOLÍTVA
+  # ("ne legyen a webmail elérhető, csak LAN és VPN"). A TOTP 2FA
+  # plugin (l. roundcube/Dockerfile) mellett a user a nyilvános
+  # elérést is teljesen meg akarta szüntetni, nem csak egy második
+  # védelmi réteggel ellátni - a webmail mostantól KIZÁRÓLAG a régi
+  # ikermail.ddns.net/mail/ Apache vhost-on érhető el, ami már eddig is
+  # LAN+VPN-re volt korlátozva (require-lan-vpn.conf). A Cloudflare
+  # dashboardon maradt "ikermail.kerszig.hu" publikus hostname-szabály
+  # ezután egy connector nélküli, "holt" route - funkcionálisan
+  # ártalmatlan (nincs mire proxyznia), de érdemes lenne a user-nek
+  # egyszer kézzel törölnie a dashboardról (nincs itt tárolt API
+  # token, amivel ezt automatizálni lehetne).
 
 networks:
   gmail_stack_net:

@@ -85,10 +85,15 @@ services:
     networks:
       gmail_stack_net:
         ipv4_address: 172.28.0.30
+    extra_hosts:
+      - "ikermail.ddns.net:172.28.0.10"
     environment:
       ROUNDCUBEMAIL_DB_TYPE: sqlite
       ROUNDCUBEMAIL_SKIN: elastic
-      ROUNDCUBEMAIL_DEFAULT_HOST: tls://dovecot
+      # ssl:// kell, nem tls:// - a 993 rögtön titkosít, a tls:// viszont
+      # STARTTLS-t jelent. A név a tanúsítvány miatt a valódi domain, amit
+      # az extra_hosts a dovecot konténerre irányít (2026-12-24).
+      ROUNDCUBEMAIL_DEFAULT_HOST: ssl://ikermail.ddns.net
       ROUNDCUBEMAIL_DEFAULT_PORT: "993"
       ROUNDCUBEMAIL_SMTP_SERVER: ""
       # Az Apache /mail/ alatt adja ki. Enélkül az űrlap a "/"-re megy, ott

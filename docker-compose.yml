@@ -91,6 +91,9 @@ services:
       ROUNDCUBEMAIL_DEFAULT_HOST: tls://dovecot
       ROUNDCUBEMAIL_DEFAULT_PORT: "993"
       ROUNDCUBEMAIL_SMTP_SERVER: ""
+      # Az Apache /mail/ alatt adja ki. Enélkül az űrlap a "/"-re megy, ott
+      # átirányítás várja, és a belépési adat elveszik (2026-12-24).
+      ROUNDCUBEMAIL_REQUEST_PATH: /mail/
       # Verify these env var names against the image's current docs
       # (roundcube/roundcubemail on Docker Hub) at deploy time — they
       # occasionally get renamed between image versions.

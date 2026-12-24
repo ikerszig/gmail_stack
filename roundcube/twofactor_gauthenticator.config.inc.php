@@ -15,8 +15,9 @@ $rcmail_config['force_enrollment_users_list'] = array();
 // (pl. ha egy LAN-os eszkoz vagy a VPN-hitelesito adat kompromittalodik).
 $rcmail_config['whitelist'] = array();
 
-// Minden userre vonatkozik (nincs username-szures).
-$rcmail_config['users_allowed_2FA'] = array();
+// Minden userre vonatkozik, ezert a users_allowed_2FA SZANDEKOSAN nincs
+// beallitva: az ures tomb itt azt jelenti, hogy SENKI (nem azt, hogy
+// mindenki), es akkor a kikenyszeritett beallitooldal 524-es hibat ad.
 
 // "emlekezz erre az eszkozre 30 napig" - kenyelmi kompromisszum, nem
 // minden bejelentkezesnel kell ujra TOTP-kodot beirni ugyanarrol a
